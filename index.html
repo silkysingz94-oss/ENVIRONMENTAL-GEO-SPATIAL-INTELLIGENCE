@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AGSE 2027 | The Gambia Environmental & Geospatial Intelligence</title>
+<title>SILKY 2027 | The Gambia Environmental & Geospatial Intelligence</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -136,7 +136,7 @@ th{position:sticky;top:0;background:#eaf1ff;z-index:1}
    <p>Remote sensing · Land-cover disturbance · Census geography · Environmental statistics</p>
   </div>
  </div>
- <div class="headright"><b>GAMBIA BUREAU OF STATISTICS</b><br>GIS / Cartography Unit · Research demonstration</div>
+ <div class="headright"><b>GAMBIA BUREAU OF STATISTICS</b><br>GIS-Cartography Unit · Research demonstration</div>
 </header>
 
 <main>
@@ -203,7 +203,7 @@ th{position:sticky;top:0;background:#eaf1ff;z-index:1}
    <button class="btn red" id="print">Print map / PDF</button>
   </div>
  </div>
- <div class="foot">Produced by Ansu Singhateh · GIS Analyst | GIS / Cartography Unit | Gambia Bureau of Statistics</div>
+ <div class="foot">Produced by Ansu Singhateh · GIS Analyst | GIS-Cartography Unit | Gambia Bureau of Statistics</div>
 </section>
 
 <section class="panel map-panel">
@@ -307,8 +307,8 @@ const map=L.map('map',{preferCanvas:true}).setView([13.45,-15.45],8);
 const bases={
  satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
  osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
- light:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20}),
- dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20}),
+ light:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_5hhb_1_8dda287f1ba21da300e7b42c',{subdomains:'abcd',maxZoom:20}),
+ dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5hhb_1_8dda287f1ba21da300e7b42c',{subdomains:'abcd',maxZoom:20}),
  terrain:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:13})
 };
 bases.satellite.addTo(map);
