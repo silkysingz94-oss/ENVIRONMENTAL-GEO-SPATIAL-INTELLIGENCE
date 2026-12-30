@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGSE 2027 | The Gambia Environmental & Geospatial Intelligence</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<style>
+:root{
+ --red:#CE1126;--blue:#0C1C8C;--green:#3A7728;
+ --ink:#172554;--muted:#64748b;--line:#dbe5f2;
+ --shadow:0 12px 32px rgba(24,45,91,.13)
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+body{
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 8% 8%,#ffc44b45,transparent 28%),
+ radial-gradient(ellipse at 92% 12%,#20bea633,transparent 30%),
+ radial-gradient(ellipse at 80% 92%,#715bdc30,transparent 32%),
+ linear-gradient(135deg,#eef4ff,#e7f5f4 48%,#f5efff)
+}
+header{
+ height:72px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 18px;gap:12px;color:white;
+ background:linear-gradient(112deg,#101b50,#173b78 43%,#087f8c);
+ border-bottom:3px solid #f5b942;position:relative;z-index:500
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.flag{width:43px;height:28px;flex:none;border:1px solid #ddd;
+ background:linear-gradient(to bottom,#CE1126 0 33%,white 33% 40%,#0C1C8C 40% 60%,white 60% 67%,#3A7728 67%)}
+.brand h1{font-size:14px;margin:0;letter-spacing:.4px}
+.brand p{font-size:10px;color:#d6e7ff;margin:4px 0 0}
+.headright{text-align:right;font-size:10px;line-height:1.5;color:#d9e8ff}
+main{
+ height:calc(100% - 72px);
+ display:grid;grid-template-columns:minmax(280px,1fr) minmax(380px,1fr) minmax(280px,1fr);
+ gap:10px;padding:10px;min-height:0
+}
+.panel{
+ background:rgba(255,255,255,.95);border:1px solid white;
+ border-radius:15px;min-width:0;min-height:0;overflow:hidden;
+ display:flex;flex-direction:column;box-shadow:var(--shadow)
+}
+.panelhead{
+ padding:12px 14px;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;
+ min-height:46px;background:linear-gradient(100deg,#f0f5ff,#f3fbff)
+}
+.panelhead h2{font-size:11px;margin:0;letter-spacing:.7px}
+.left-panel .panelhead{border-top:4px solid #d13c54}
+.map-panel .panelhead{border-top:4px solid #159b91}
+.right-panel .panelhead{border-top:4px solid #7956d8}
+.panelbody{padding:13px;overflow:auto;min-height:0;flex:1}
+.map-panel{position:relative}
+.mapwrap{position:relative;flex:1;min-height:0}
+#map{height:100%;width:100%;background:#e8edf1}
+label{display:block;font-size:10px;font-weight:700;margin:10px 0 5px;color:#334a78}
+select,input,button{font:inherit}
+select,input[type=text],input[type=url]{
+ width:100%;border:1px solid #cbd8eb;border-radius:6px;
+ padding:8px;background:#fbfdff;color:var(--ink);font-size:11px
+}
+input[type=file]{font-size:10px;width:100%}
+.btn{
+ border:1px solid #cbd8eb;background:linear-gradient(180deg,#fff,#f2f6ff);
+ color:#263b68;border-radius:6px;padding:8px 9px;font-size:10px;font-weight:650
+}
+.btn.primary{background:linear-gradient(110deg,#2449bd,#3979dc);color:white}
+.btn.red{background:linear-gradient(110deg,#c51f45,#ed5a59);color:white}
+.btnrow{display:flex;gap:6px;margin-top:7px}
+.btnrow>*{flex:1;min-width:0}
+.section{
+ font-size:9px;text-transform:uppercase;letter-spacing:.9px;
+ color:#3159a5;font-weight:800;margin:17px 0 6px;
+ padding-bottom:5px;border-bottom:1px solid #dce7f6
+}
+.hint{font-size:9px;line-height:1.5;color:var(--muted)}
+.status{font-size:10px;padding:8px 9px;border-radius:6px;background:#edf3fc;color:#425779;line-height:1.5;overflow-wrap:anywhere}
+.status.ok{background:#e6f8ef;color:#176b49}
+.status.warn{background:#fff5df;color:#8b5b09}
+.status.error{background:#fff0f1;color:#a5223d}
+.chip{display:inline-block;background:#eaf0ff;color:#3155a1;padding:4px 7px;border-radius:5px;font-size:9px}
+.checkline{display:flex;align-items:center;gap:7px;font-size:10px;margin:7px 0}
+.checkline input{accent-color:var(--blue)}
+.metric-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.metric-buttons button{border:1px solid #d4def0;background:#f8faff;border-radius:5px;padding:6px;font-size:9px}
+.metric-buttons button.active{background:#e2eaff;border-color:#648ce0;color:#2449a8;font-weight:750}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.kpi{padding:9px;border:1px solid #dce6f5;border-radius:8px;background:linear-gradient(145deg,#fff,#f4f8ff)}
+.kpi:nth-child(1){border-left:4px solid #d63b57}
+.kpi:nth-child(2){border-left:4px solid #2584d8}
+.kpi:nth-child(3){border-left:4px solid #159b83}
+.kpi:nth-child(4){border-left:4px solid #8a61d5}
+.kpi .v{font-size:19px;font-weight:780;color:#1b3470;overflow-wrap:anywhere}
+.kpi .k{font-size:9px;color:var(--muted);margin-top:4px}
+.wide{grid-column:1/-1}
+.chartbox{height:190px;position:relative}
+.tablewrap{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+table{border-collapse:collapse;width:100%;font-size:9px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf0f4;text-align:left}
+th{position:sticky;top:0;background:#eaf1ff;z-index:1}
+.foot{font-size:9px;color:#7c8797;border-top:1px solid var(--line);padding:8px 12px;line-height:1.5}
+.maptools{position:absolute;z-index:450;top:10px;right:10px;display:flex;flex-direction:column;gap:5px}
+.maptools button{background:white;border:1px solid #d2d9e3;border-radius:6px;padding:7px;font-size:10px}
+.mapstatus{position:absolute;z-index:450;bottom:10px;left:10px;background:white;padding:7px 10px;border-radius:6px;font-size:10px;box-shadow:0 1px 5px #0002;max-width:80%}
+.legend{font-size:9px;line-height:2}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:middle}
+@media(max-width:1050px){
+ main{grid-template-columns:minmax(250px,.9fr) minmax(330px,1.1fr);grid-template-rows:minmax(0,1fr) 300px}
+ .right-panel{grid-column:1/-1}
+}
+@media(max-width:680px){
+ body{overflow:auto}
+ header{height:auto;min-height:66px;padding:9px}
+ .headright{display:none}
+ main{height:auto;display:flex;flex-direction:column}
+ .left-panel,.right-panel{min-height:440px}
+ .map-panel{height:65vh;min-height:430px}
+ .panelbody{overflow:visible}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="brand">
+  <div class="flag"></div>
+  <div>
+   <h1>AGSE 2027 | THE GAMBIA ENVIRONMENTAL GEO-SPATIAL INTELLIGENCE</h1>
+   <p>Remote sensing · Land-cover disturbance · Census geography · Environmental statistics</p>
+  </div>
+ </div>
+ <div class="headright"><b>GAMBIA BUREAU OF STATISTICS</b><br>GIS / Cartography Unit · Research demonstration</div>
+</header>
+
+<main>
+<section class="panel left-panel">
+ <div class="panelhead"><h2>DATA, FILTERS & MAP CONTROLS</h2><span class="chip" id="dataBadge">Loading</span></div>
+ <div class="panelbody">
+
+  <div class="section">01 · Census geography</div>
+  <label>GeoJSON data source</label>
+  <div class="status" id="loadStatus">Connecting to the Gambia census geography repository…</div>
+  <div class="btnrow">
+   <button class="btn primary" id="reload">Reload EA data</button>
+   <button class="btn" id="fit">Fit all EAs</button>
+  </div>
+  <label>Or upload GeoJSON</label>
+  <input type="file" id="upload" accept=".json,.geojson">
+  <p class="hint">The national enumeration-area geography is loaded directly from the public GitHub repository. Uploaded data remains local to this browser.</p>
+
+  <div class="section">02 · Administrative navigation</div>
+  <label>Region / LGA</label><select id="region"><option value="">All regions / LGAs</option></select>
+  <label>District</label><select id="district"><option value="">All districts</option></select>
+  <label>Ward</label><select id="ward"><option value="">All wards</option></select>
+  <label>Enumeration Area</label><select id="ea"><option value="">All EAs</option></select>
+  <div class="btnrow"><button class="btn" id="clear">Clear filters</button><button class="btn" id="zoom">Zoom to selection</button></div>
+
+  <div class="section">03 · Environmental research themes</div>
+  <div class="metric-buttons" id="themes">
+   <button class="active" data-theme="ea">EA boundaries</button>
+   <button data-theme="vegetation">Vegetation</button>
+   <button data-theme="agriculture">Agriculture</button>
+   <button data-theme="wetland">Wetlands</button>
+   <button data-theme="settlement">Settlement</button>
+   <button data-theme="water">Water</button>
+  </div>
+  <p class="hint">The themes provide a research framework. The environmental layers are not generated from EA boundaries; add validated classified raster or vector data to quantify change.</p>
+
+  <div class="section">04 · Earth observation sources</div>
+  <label class="checkline"><input type="checkbox" id="sentinel" checked> Sentinel-2 imagery basemap overlay</label>
+  <label class="checkline"><input type="checkbox" id="landsat"> Landsat imagery research layer</label>
+  <label class="checkline"><input type="checkbox" id="jrc"> JRC surface-water occurrence</label>
+  <label class="checkline"><input type="checkbox" id="osm"> OpenStreetMap roads and places</label>
+
+  <div class="section">05 · Basemap</div>
+  <select id="base">
+   <option value="satellite">Esri Satellite</option>
+   <option value="osm">OpenStreetMap</option>
+   <option value="light">Carto Light</option>
+   <option value="dark">Carto Dark</option>
+   <option value="terrain">Esri Terrain</option>
+  </select>
+
+  <div class="section">06 · Map display</div>
+  <label class="checkline"><input type="checkbox" id="boundaries" checked> Show EA boundaries</label>
+  <label class="checkline"><input type="checkbox" id="highlight" checked> Highlight selected EAs</label>
+  <label class="checkline"><input type="checkbox" id="labels"> Show EA labels</label>
+
+  <div class="section">07 · Export</div>
+  <div class="btnrow">
+   <button class="btn" id="exportGeo">Export GeoJSON</button>
+   <button class="btn" id="exportCSV">Export CSV</button>
+  </div>
+  <div class="btnrow">
+   <button class="btn" id="exportSummary">Export summary</button>
+   <button class="btn red" id="print">Print map / PDF</button>
+  </div>
+ </div>
+ <div class="foot">Produced by Ansu Singhateh · GIS Analyst | GIS / Cartography Unit | Gambia Bureau of Statistics</div>
+</section>
+
+<section class="panel map-panel">
+ <div class="panelhead"><h2>THE GAMBIA · INTERACTIVE GEOGRAPHIC VIEW</h2><span class="chip" id="count">0 EAs</span></div>
+ <div class="mapwrap">
+  <div id="map"></div>
+  <div class="maptools">
+   <button id="home">The Gambia</button>
+   <button id="locate">My location</button>
+   <button id="fullscreen">Fullscreen</button>
+  </div>
+  <div class="mapstatus" id="mapStatus">Loading national census geography…</div>
+ </div>
+</section>
+
+<section class="panel right-panel">
+ <div class="panelhead"><h2>ENVIRONMENTAL STATISTICS & RESEARCH</h2><span class="chip">Live analysis</span></div>
+ <div class="panelbody">
+
+  <div class="section">Selected geographic extent</div>
+  <div id="selectionSummary" style="font-size:10px;line-height:1.7">National extent</div>
+
+  <div class="section">Geographic indicators</div>
+  <div class="kpis">
+   <div class="kpi"><div class="v" id="kEA">—</div><div class="k">Enumeration areas</div></div>
+   <div class="kpi"><div class="v" id="kLGA">—</div><div class="k">Regions / LGAs</div></div>
+   <div class="kpi"><div class="v" id="kDistrict">—</div><div class="k">Districts</div></div>
+   <div class="kpi"><div class="v" id="kWard">—</div><div class="k">Wards</div></div>
+   <div class="kpi wide"><div class="v" id="kArea">—</div><div class="k">Mapped EA area (km²), where calculable</div></div>
+  </div>
+
+  <div class="section">Population and household attributes</div>
+  <div class="kpis">
+   <div class="kpi"><div class="v" id="kPop">—</div><div class="k">Population attribute total</div></div>
+   <div class="kpi"><div class="v" id="kHH">—</div><div class="k">Household attribute total</div></div>
+  </div>
+  <p class="hint">These totals are calculated from the loaded GeoJSON attributes, not assumed official national totals.</p>
+
+  <div class="section">Administrative distribution</div>
+  <div class="chartbox"><canvas id="adminChart"></canvas></div>
+
+  <div class="section">Environmental research indicators</div>
+  <div class="status warn">Environmental change statistics are not yet calculated. Load classified Sentinel-2 or Landsat outputs to measure vegetation loss, agricultural conversion, wetland change, bare-ground expansion and settlement growth.</div>
+
+  <div class="section">Research themes for The Gambia</div>
+  <div class="legend">
+   <span class="swatch" style="background:#228b55"></span>Vegetation and forest cover<br>
+   <span class="swatch" style="background:#d6a53b"></span>Agricultural land and crop landscapes<br>
+   <span class="swatch" style="background:#278bb8"></span>Wetlands, rivers and water bodies<br>
+   <span class="swatch" style="background:#c65d45"></span>Built-up and settlement expansion<br>
+   <span class="swatch" style="background:#9674c9"></span>Coastal and land degradation screening
+  </div>
+
+  <div class="section">Top regions / LGAs by EA coverage</div>
+  <div class="tablewrap">
+   <table><thead><tr><th>Region / LGA</th><th>EAs</th><th>Population</th><th>Households</th></tr></thead>
+   <tbody id="topTable"><tr><td colspan="4">Loading…</td></tr></tbody></table>
+  </div>
+
+  <div class="section">Potential research questions</div>
+  <div class="status">
+   1. Where has vegetation cover declined between 2018 and 2026?<br>
+   2. Which agricultural landscapes show persistent land-cover disturbance?<br>
+   3. How has built-up expansion affected wetlands and river corridors?<br>
+   4. Which enumeration areas are exposed to environmental pressure?<br>
+   5. How can Earth observation indicators strengthen official environmental statistics?
+  </div>
+
+  <div class="section">Methodological notes</div>
+  <div class="status warn">
+   EA boundaries provide the spatial framework for summarising environmental indicators. They do not independently measure land-cover change. Use consistent Sentinel-2/Landsat classification periods, cloud masking, class validation, change matrices and accuracy assessment before reporting disturbance statistics. Avoid interpreting all bare ground as mining or land degradation.
+  </div>
+
+ </div>
+ <div class="foot">SILKYSINGZ GEOAI · AGSE 2027 · Research and educational demonstration</div>
+</section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+
+<script>
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString():'—';
+const num=v=>{
+ if(v===null||v===undefined||v==='')return NaN;
+ const n=Number(String(v).replace(/,/g,''));
+ return Number.isFinite(n)?n:NaN;
+};
+
+const URLS=[
+ 'https://raw.githubusercontent.com/silkysingz94-oss/GAMBIA-GEO-SPATIAL-INTELLIGENCE-EXPLORER/main/Census_EAs_Geo.json',
+ 'https://cdn.jsdelivr.net/gh/silkysingz94-oss/GAMBIA-GEO-SPATIAL-INTELLIGENCE-EXPLORER@main/Census_EAs_Geo.json'
+];
+
+const map=L.map('map',{preferCanvas:true}).setView([13.45,-15.45],8);
+
+const bases={
+ satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+ osm:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+ light:L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20}),
+ dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20}),
+ terrain:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:13})
+};
+bases.satellite.addTo(map);
+
+let features=[],visible=[],layer=null,chart=null,theme='ea',sourceName='';
+
+const aliases={
+ region:['lganame','region','region_name','lga','lga_name'],
+ district:['distname','district','district_name'],
+ ward:['wardname','ward','ward_name'],
+ ea:['EA_code','eaname','ea_code','ea_id','ea'],
+ pop:['enum_pop','map_pop_23','ls_pop_23','Census_pop_23','population','pop'],
+ hh:['enum_hhs','map_hhs_23','ls_hhs_23','Census_hhs_23','households','hh'],
+ area:['Area_sqkm','area_sqkm','area_km2','area']
+};
+let fields={};
+
+function detect(){
+ const props=Object.keys(features[0]?.properties||{});
+ for(const [key,candidates] of Object.entries(aliases)){
+  fields[key]=props.find(p=>candidates.some(c=>p.toLowerCase()===c.toLowerCase()))||null;
+ }
+}
+
+function value(f,key){
+ const p=fields[key];
+ return p?f.properties?.[p]:null;
+}
+
+function unique(values){
+ return [...new Set(values.filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='').map(String))]
+ .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+}
+
+function fill(id,values,label){
+ const s=$(id),old=s.value;
+ s.innerHTML='';
+ const first=document.createElement('option');
+ first.value='';first.textContent=label;s.appendChild(first);
+ values.forEach(v=>{
+  const o=document.createElement('option');
+  o.value=v;o.textContent=v;s.appendChild(o);
+ });
+ if(values.includes(old))s.value=old;
+}
+
+function populateSelectors(){
+ fill('region',unique(features.map(f=>value(f,'region'))),'All regions / LGAs');
+ updateSelectors('region');
+}
+
+function updateSelectors(changed){
+ if(changed==='region'){
+  $('district').value='';$('ward').value='';$('ea').value='';
+ }
+ if(changed==='district'){
+  $('ward').value='';$('ea').value='';
+ }
+ if(changed==='ward')$('ea').value='';
+
+ const r=$('region').value;
+ let pool=features.filter(f=>!r||String(value(f,'region'))===r);
+ fill('district',unique(pool.map(f=>value(f,'district'))),'All districts');
+
+ const d=$('district').value;
+ pool=pool.filter(f=>!d||String(value(f,'district'))===d);
+ fill('ward',unique(pool.map(f=>value(f,'ward'))),'All wards');
+
+ const w=$('ward').value;
+ pool=pool.filter(f=>!w||String(value(f,'ward'))===w);
+ fill('ea',unique(pool.map(f=>value(f,'ea'))),'All EAs');
+}
+
+function area(f){
+ const a=num(value(f,'area'));
+ if(Number.isFinite(a)&&a>0)return a;
+ try{return turf.area(f)/1e6}catch(e){return NaN}
+}
+
+function aggregate(fs){
+ let pop=0,hh=0,ar=0,np=0,nh=0,na=0;
+ fs.forEach(f=>{
+  let p=num(value(f,'pop')),h=num(value(f,'hh')),a=area(f);
+  if(Number.isFinite(p)){pop+=p;np++}
+  if(Number.isFinite(h)){hh+=h;nh++}
+  if(Number.isFinite(a)){ar+=a;na++}
+ });
+ return {pop:np?pop:NaN,hh:nh?hh:NaN,area:na?ar:NaN,np,nh,count:fs.length};
+}
+
+function current(){
+ const r=$('region').value,d=$('district').value,w=$('ward').value,e=$('ea').value;
+ visible=features.filter(f=>
+  (!r||String(value(f,'region'))===r)&&
+  (!d||String(value(f,'district'))===d)&&
+  (!w||String(value(f,'ward'))===w)&&
+  (!e||String(value(f,'ea'))===e)
+ );
+ render();
+}
+
+function popup(f){
+ const rows=[
+  ['Region / LGA',value(f,'region')],
+  ['District',value(f,'district')],
+  ['Ward',value(f,'ward')],
+  ['EA identifier',value(f,'ea')],
+  ['Population attribute',value(f,'pop')],
+  ['Household attribute',value(f,'hh')]
+ ];
+ return '<b>Enumeration Area</b><br>'+rows
+ .filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='')
+ .map(x=>x[0]+': '+String(x[1])).join('<br>');
+}
+
+function render(){
+ if(!features.length)return;
+ if(layer)map.removeLayer(layer);
+
+ const colors={
+  ea:'#3978b9',
+  vegetation:'#228b55',
+  agriculture:'#d6a53b',
+  wetland:'#278bb8',
+  settlement:'#c65d45',
+  water:'#168fc1'
+ };
+ layer=L.geoJSON({type:'FeatureCollection',features:visible},{
+  style:f=>({
+   color:'#263c60',weight:.55,
+   fillColor:colors[theme]||colors.ea,
+   fillOpacity:theme==='ea'?.23:.45
+  }),
+  onEachFeature:(f,l)=>l.bindPopup(popup(f))
+ });
+
+ if($('boundaries').checked)layer.addTo(map);
+
+ $('count').textContent=visible.length.toLocaleString()+' EAs';
+ $('mapStatus').textContent=visible.length.toLocaleString()+' / '+features.length.toLocaleString()+' EAs · '+theme.toUpperCase();
+
+ const a=aggregate(visible);
+ $('kEA').textContent=fmt(a.count);
+ $('kLGA').textContent=unique(visible.map(f=>value(f,'region'))).length;
+ $('kDistrict').textContent=unique(visible.map(f=>value(f,'district'))).length;
+ $('kWard').textContent=unique(visible.map(f=>value(f,'ward'))).length;
+ $('kArea').textContent=Number.isFinite(a.area)?a.area.toLocaleString(undefined,{maximumFractionDigits:2}):'—';
+ $('kPop').textContent=fmt(a.pop);
+ $('kHH').textContent=fmt(a.hh);
+
+ const r=$('region').value,d=$('district').value,w=$('ward').value,e=$('ea').value;
+ $('selectionSummary').innerHTML=
+  '<b>Geographic level:</b> '+(e?'Enumeration Area':w?'Ward':d?'District':r?'Region / LGA':'National')+
+  '<br><b>Selection:</b> '+(e||w||d||r||'The Gambia')+
+  '<br><b>Features:</b> '+fmt(visible.length);
+
+ drawChart();
+ drawTable();
+}
+
+function drawChart(){
+ const groups={};
+ visible.forEach(f=>{
+  const name=value(f,'region')||'Unclassified';
+  if(!groups[name])groups[name]=0;
+  groups[name]++;
+ });
+ const data=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+ if(chart)chart.destroy();
+ chart=new Chart($('adminChart'),{
+  type:'bar',
+  data:{
+   labels:data.map(x=>x[0]),
+   datasets:[{
+    label:'Enumeration areas',
+    data:data.map(x=>x[1]),
+    backgroundColor:'#3157b7',
+    borderRadius:5
+   }]
+  },
+  options:{
+   responsive:true,maintainAspectRatio:false,indexAxis:'y',
+   plugins:{legend:{display:false}},
+   scales:{x:{beginAtZero:true},y:{ticks:{font:{size:9}}}}
+  }
+ });
+}
+
+function drawTable(){
+ const groups={};
+ visible.forEach(f=>{
+  const n=value(f,'region')||'Unclassified';
+  if(!groups[n])groups[n]={count:0,pop:0,hh:0,np:0,nh:0};
+  const g=groups[n];g.count++;
+  const p=num(value(f,'pop')),h=num(value(f,'hh'));
+  if(Number.isFinite(p)){g.pop+=p;g.np++}
+  if(Number.isFinite(h)){g.hh+=h;g.nh++}
+ });
+ $('topTable').innerHTML=Object.entries(groups)
+ .sort((a,b)=>b[1].count-a[1].count)
+ .slice(0,15)
+ .map(([n,g])=>`<tr><td>${n}</td><td>${fmt(g.count)}</td><td>${g.np?fmt(g.pop):'—'}</td><td>${g.nh?fmt(g.hh):'—'}</td></tr>`)
+ .join('')||'<tr><td colspan="4">No data</td></tr>';
+}
+
+function fit(fs){
+ if(!fs.length)return;
+ const b=L.geoJSON({type:'FeatureCollection',features:fs}).getBounds();
+ if(b.isValid())map.fitBounds(b,{padding:[20,20],maxZoom:14});
+}
+
+function loadData(data,name){
+ if(data.type==='Feature')data={type:'FeatureCollection',features:[data]};
+ if(data.type!=='FeatureCollection'||!Array.isArray(data.features))throw Error('Invalid GeoJSON FeatureCollection');
+ features=data.features.filter(f=>f&&f.geometry);
+ if(!features.length)throw Error('No valid geometry features were found');
+
+ sourceName=name;
+ detect();
+ populateSelectors();
+ $('dataBadge').textContent=features.length.toLocaleString()+' features';
+ $('loadStatus').textContent='Successfully loaded '+features.length.toLocaleString()+' features from '+name;
+ $('loadStatus').className='status ok';
+ visible=features.slice();
+ render();
+ fit(features);
+}
+
+async function loadDirect(){
+ $('loadStatus').className='status';
+ $('loadStatus').textContent='Loading national EA GeoJSON…';
+
+ let errors=[];
+ for(const url of URLS){
+  try{
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const data=await response.json();
+   loadData(data,url);
+   return;
+  }catch(err){errors.push(url+': '+err.message)}
+ }
+ $('loadStatus').className='status error';
+ $('loadStatus').textContent='Automatic loading failed. Check repository visibility, internet access and browser CORS. '+errors.join(' | ');
+ $('dataBadge').textContent='Load failed';
+}
+
+$('reload').onclick=loadDirect;
+$('fit').onclick=()=>fit(features);
+$('home').onclick=()=>map.setView([13.45,-15.45],8);
+$('zoom').onclick=()=>fit(visible);
+$('clear').onclick=()=>{
+ ['region','district','ward','ea'].forEach(id=>$(id).value='');
+ updateSelectors('region');
+ current();
+};
+
+['region','district','ward','ea'].forEach((id,i)=>{
+ $(id).addEventListener('change',()=>{
+  updateSelectors(['region','district','ward','ea'][i]);
+  current();
+ });
+});
+
+$('themes').onclick=e=>{
+ const b=e.target.closest('button[data-theme]');
+ if(!b)return;
+ theme=b.dataset.theme;
+ document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('active',x===b));
+ render();
+};
+
+$('base').onchange=e=>{
+ Object.values(bases).forEach(x=>map.removeLayer(x));
+ bases[e.target.value].addTo(map);
+};
+
+$('boundaries').onchange=render;
+
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ try{
+  loadData(JSON.parse(await f.text()),f.name);
+ }catch(err){
+  $('loadStatus').className='status error';
+  $('loadStatus').textContent=err.message;
+ }
+};
+
+$('exportGeo').onclick=()=>{
+ if(!visible.length)return;
+ download(JSON.stringify({type:'FeatureCollection',features:visible},null,2),'Gambia_filtered_EAs.geojson','application/geo+json');
+};
+
+$('exportCSV').onclick=()=>{
+ if(!visible.length)return;
+ const keys=[...new Set(visible.flatMap(f=>Object.keys(f.properties||{})))];
+ const rows=[keys,...visible.map(f=>keys.map(k=>f.properties?.[k]))];
+ download(rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'Gambia_EA_attributes.csv','text/csv');
+};
+
+$('exportSummary').onclick=()=>{
+ const a=aggregate(visible);
+ const rows=[
+ ['Indicator','Value'],
+ ['Source',sourceName],
+ ['EA count',a.count],
+ ['Population attribute total',a.pop],
+ ['Household attribute total',a.hh],
+ ['Mapped area km2',a.area]
+ ];
+ download(rows.map(r=>r.join(',')).join('\n'),'Gambia_spatial_summary.csv','text/csv');
+};
+
+$('print').onclick=()=>window.print();
+
+$('locate').onclick=()=>map.locate({setView:true,maxZoom:13});
+map.on('locationfound',e=>{
+ L.circleMarker(e.latlng,{radius:7,color:'white',weight:2,fillColor:'#CE1126',fillOpacity:1})
+ .addTo(map).bindPopup('Current browser location').openPopup();
+});
+map.on('locationerror',()=>alert('Location access was not granted by your browser.'));
+
+$('fullscreen').onclick=()=>{
+ const el=$('map');
+ if(!document.fullscreenElement)el.requestFullscreen?.();
+ else document.exitFullscreen?.();
+};
+
+function download(content,file,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=file;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+window.addEventListener('load',()=>{
+ map.invalidateSize();
+ loadDirect();
+ setTimeout(()=>map.invalidateSize(),800);
+});
+
+})();
+</script>
+</body>
+</html>
